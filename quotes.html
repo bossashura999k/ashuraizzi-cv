@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The Fool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,WONK@0,9..144,400..800,0..1;1,9..144,400..800,0..1&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EFEBF5; --ink:#1C1A4A; --sun:#F6B93B; --plum:#5A3D7E; --mute:#5F5C82;
+  --line:rgba(28,26,74,.2); --card-ink:#1C1A4A;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Work Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#15132F; --ink:#ECE8F8; --mute:#A9A6CC; --line:rgba(236,232,248,.22); --plum:#8E6BBE}
+}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(24px,6vw,72px) clamp(18px,5vw,48px) 96px}
+
+/* hero */
+.hero{display:grid;gap:40px;align-items:center}
+@media (min-width:800px){.hero{grid-template-columns:1fr auto;gap:64px}}
+h1{margin:0;font:800 clamp(4rem,13vw,9rem)/.88 var(--serif);letter-spacing:-.03em;font-variation-settings:"WONK" 1}
+.lede{margin:24px 0 0;max-width:28ch;font:italic 400 clamp(1.2rem,2.6vw,1.5rem)/1.45 var(--serif);color:var(--mute)}
+
+/* the drawn card */
+.card-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.card{width:min(100%,330px);aspect-ratio:3/4.6;background:var(--sun);color:var(--card-ink);
+  border:2px solid var(--card-ink);border-radius:16px;padding:12px;box-shadow:7px 7px 0 var(--plum)}
+.card-in{height:100%;border:1.5px solid var(--card-ink);border-radius:8px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.sun{flex:none;width:68px;height:68px;border-radius:50%;background:#FFF6DC;border:2px solid var(--card-ink);display:grid;place-items:center;font:800 2.4rem/1 var(--serif)}
+.card-q{flex:1;margin:0;display:flex;align-items:center;overflow:auto;font:italic 500 1.12rem/1.5 var(--serif)}
+.card a{font-size:.85rem;color:var(--card-ink)}
+.draw{font:600 .95rem var(--sans);background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:12px 22px;cursor:pointer}
+.draw:hover{background:var(--plum);color:#fff}
+
+/* toolbar */
+.tools{display:flex;gap:14px 20px;align-items:center;flex-wrap:wrap;margin:clamp(56px,9vw,104px) 0 4px;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.tools input{flex:1;min-width:200px;font:inherit;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:10px 14px}
+.tools input::placeholder{color:var(--mute)}
+.count{font-size:.9rem;color:var(--mute)}
+
+/* quotes */
+h2{margin:56px 0 4px;font:700 clamp(1.5rem,3.4vw,2rem)/1.2 var(--serif)}
+article{display:grid;grid-template-columns:3rem 1fr auto;gap:8px 16px;padding:22px 12px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+article:target{background:color-mix(in srgb,var(--sun) 26%,transparent);box-shadow:inset 4px 0 0 var(--sun)}
+.num{padding-top:.4rem;font:500 .95rem var(--serif);color:var(--mute);text-decoration:none}
+.num:hover{text-decoration:underline}
+article p{margin:0;max-width:62ch;font:400 clamp(1.1rem,2.4vw,1.3rem)/1.6 var(--serif)}
+.by{margin:6px 0 0;font-size:.9rem;color:var(--mute)}
+.copy{align-self:start;font:500 .85rem var(--sans);color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.copy:hover{color:var(--ink);border-color:var(--ink)}
+.empty{margin:48px 0;color:var(--mute);font:italic 1.2rem var(--serif)}
+@media (max-width:560px){
+  article{grid-template-columns:2.2rem 1fr}
+  .copy{grid-column:2;justify-self:start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <h1>The Fool</h1>
+      <p class="lede">Lines on souls, illusions and walking on.</p>
+    </div>
+    <div class="card-wrap">
+      <div class="card" aria-live="polite">
+        <div class="card-in">
+          <div class="sun" aria-hidden="true">0</div>
+          <p class="card-q" id="cardText"></p>
+          <a id="cardLink" href="#">Go to this quote</a>
+        </div>
+      </div>
+      <button class="draw" id="draw" type="button">Draw another card</button>
+    </div>
+  </header>
+
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search the quotes" aria-label="Search the quotes">
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <main id="list"></main>
+  <p class="empty" id="empty" hidden></p>
+
+</div>
+
+<!--
+  ADD OR EDIT QUOTES HERE.
+  - One quote per line. Leading numbers like "1." are ignored; the page numbers quotes by their order.
+  - A line starting with "# " starts a new section.
+  - To credit someone, end the line with  || Name
+-->
+<script type="text/plain" id="quotes-data">
+# The Fool
+The most foolish action a man can make is to lie to his own soul.
+The Fool is the one who is underestimated the most, they say he’s a madman, that he’s lost his mind. Doesn’t that remind you of someone, Ashura?
+The Fool is a title, but the real fool isn’t the one who doesn’t know, it’s the one who knows and lies to his own soul.
+The Fool gets in close, and you’ll drop your guard, laughing and smiling... he’s never too far. Because what’s a fool to the one whose reality makes him think he’s a powerful God?
+扮猪吃老虎 (bàn zhū chī lǎohǔ), pronounced “bahn joo chir lao-hoo”: pretend to be the pig to eat the tiger. || Chinese proverb
+Conversations between a human and The Fool are beautiful. The human has no restrictions, unlike when he talks to other humans.
+
+# Reality
+We all live bounded by our individual knowledge and awareness, all of that is what we call reality... but both knowledge and awareness are equivocal... one’s reality might be another’s illusion, we all live inside our own fantasies, don’t you think that’s true, Ashura? || Adapted from Itachi
+Though some versions of these illusions are more in tune with actual True Reality... if a reality says you can walk through a wall, the wall settles it and changes your view.
+If you write a program, your mental model of the program is a fantasy of what it does... Reality is the bug that clashes with your view.
+
+# Body, Soul, Mind, Spirit
+The Body, The Soul, The Mind and The Spirit... all interesting, aren’t they?
+The Body is what I see as the physical manifestation of the soul... quite fun, ain’t it, Ashura?
+The Soul, strange thing, contains what I like to believe is the identity of a person: the memories, the experience, the instinct, the connection mechanism and more.
+The Mind, probably the brain, thoughts, directly links the Soul to the body, where your thinking is done. Quite powerful if used correctly, because it brings power, control and experience, and with age comes more mind power.
+And finally the Spirit, this is the drive, the emotions, the fuel that keeps the soul alive, a burning flame within the soul that can be felt if you listen to your chest and heartbeat.
+A perfect human. It’s interesting what humans strive to be. It reminds me of how an object with mass can reach 99.9999% of the speed of light but never actually hit 100%.
+
+# The Road
+Go with the flow, but don’t let it control you. The momentum of the flow is a drive... in essence, free energy.
+Give a man nothing and he’ll build a paradise. Give a man everything and he’ll burn it to the ground.
+Why does evil exist, is that what you wonder, Ashura? Well, that’s because good exists. As dark as shadows are, light creates them.
+Look into people’s lives, learn from it, seek sonder and float on it. Don’t sink, you’re human and you’ll drown.
+Keep walking. Don’t worry too much about what is, and what will be.
+</script>
+
+<script>
+(function () {
+  // ---- parse the quotes block ----
+  var raw = document.getElementById('quotes-data').textContent;
+  var sections = [], cur = null;
+  raw.split('\n').forEach(function (line) {
+    line = line.replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim();
+    if (!line) return;
+    if (line.indexOf('# ') === 0) { cur = { title: line.slice(2).trim(), items: [] }; sections.push(cur); return; }
+    line = line.replace(/^\d+[.)]\s*/, '');
+    var parts = line.split(/\s*\|\|\s*/);
+    if (!cur) { cur = { title: '', items: [] }; sections.push(cur); }
+    cur.items.push({ text: parts[0].trim(), by: (parts[1] || '').trim() });
+  });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function copyText(text, btn) {
+    var label = btn.textContent;
+    function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1400); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      t.remove(); done();
+    }
+  }
+
+  // ---- render ----
+  var list = document.getElementById('list'), all = [], n = 0;
+  sections.forEach(function (s) {
+    var sec = document.createElement('section');
+    if (s.title) sec.appendChild(el('h2', '', s.title));
+    s.items.forEach(function (q) {
+      n++; q.n = n; q.sec = sec;
+      var a = el('article'); a.id = 'q' + n;
+      var num = el('a', 'num', String(n)); num.href = '#q' + n; num.setAttribute('aria-label', 'Quote ' + n);
+      var body = el('div'); body.appendChild(el('p', '', q.text));
+      if (q.by) body.appendChild(el('p', 'by', q.by));
+      var btn = el('button', 'copy', 'Copy'); btn.type = 'button'; btn.setAttribute('aria-label', 'Copy quote ' + n);
+      btn.addEventListener('click', function () { copyText(q.text + (q.by ? ' (' + q.by + ')' : ''), btn); });
+      a.appendChild(num); a.appendChild(body); a.appendChild(btn);
+      sec.appendChild(a); q.el = a; all.push(q);
+    });
+    list.appendChild(sec);
+  });
+
+  // ---- search ----
+  var search = document.getElementById('search'), count = document.getElementById('count'), empty = document.getElementById('empty');
+  function filter() {
+    var term = search.value.trim().toLowerCase(), shown = 0;
+    all.forEach(function (q) {
+      var hit = !term || (q.text + ' ' + q.by).toLowerCase().indexOf(term) !== -1;
+      q.el.hidden = !hit; if (hit) shown++;
+    });
+    list.querySelectorAll('section').forEach(function (s) { s.hidden = !s.querySelector('article:not([hidden])'); });
+    count.textContent = term ? shown + ' of ' + all.length + ' quotes' : all.length + ' quotes';
+    empty.hidden = shown > 0;
+    if (!shown) empty.textContent = 'No quote matches \u201c' + search.value.trim() + '\u201d. Clear the search to see them all.';
+  }
+  search.addEventListener('input', filter);
+  filter();
+
+  // ---- the card ----
+  var pool = all.filter(function (q) { return q.text.length <= 170; });
+  if (!pool.length) pool = all;
+  var current = null, cardText = document.getElementById('cardText'), cardLink = document.getElementById('cardLink');
+  function draw() {
+    var next;
+    do { next = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && next === current);
+    current = next;
+    cardText.textContent = next.text;
+    cardLink.href = '#q' + next.n;
+    cardLink.textContent = 'Go to quote ' + next.n;
+  }
+  document.getElementById('draw').addEventListener('click', draw);
+  if (all.length) draw();
+})();
+</script>
+</body>
+</html>
